@@ -11,6 +11,7 @@ Le secret c'est d'avoir des moules en cuivre !
 - 2 jaunes d'oeufs 
 - 100g de farine 
 - 4cs de Rhum (je l'ai fait au jugé)
+- 250g de sucre
 
 ## Etapes de préparation : 
 ### Etape 1 :
