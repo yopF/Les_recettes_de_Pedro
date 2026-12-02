@@ -1,6 +1,8 @@
 [book]
 authors = ["Pedro"]
-language = "en"
-multilingual = false
+language = "fr"
 src = "src"
 title = "Les recettes de Pedro"
+
+[output.html]
+git-repository-url = "https://github.com/yopF/Les_recettes_de_Pedro"

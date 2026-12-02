@@ -1,0 +1,49 @@
+# Vérifie les branches de travail : tests, sommaire, livre, application, import réel.
+name: Vérification
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook,trunk
+
+      - name: Tests
+        run: cargo test
+
+      - name: Le sommaire committé est à jour
+        run: |
+          cargo run --quiet -p recettes-cli -- summary
+          git diff --exit-code Les_recettes_de_Pedro/src/SUMMARY.md
+
+      - name: Construire le livre
+        run: mdbook build Les_recettes_de_Pedro
+
+      - name: Construire l'application
+        working-directory: app
+        run: trunk build --release --public-url "/${GITHUB_REPOSITORY#*/}/app/"
+
+      - name: Import réel (essai, non bloquant)
+        continue-on-error: true
+        run: |
+          if [ -f .github/liens-essai.txt ]; then
+            while read -r url; do
+              [ -n "$url" ] && cargo run --quiet -p recettes-cli -- import "$url" -c essai --note "Essai d'import"
+            done < .github/liens-essai.txt
+            for f in Les_recettes_de_Pedro/src/essai/*.md; do echo "=== $f"; cat "$f"; done
+          fi

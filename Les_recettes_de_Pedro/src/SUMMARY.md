@@ -1,13 +1,12 @@
 # Summary
 
-- [Recettes sucrées](./recettes_sucrees.md)
-  - [Pâte à tartiner](./pate_tartiner.md)
-  - [Cannelés](./Canneles.md)
-  - [Financier](./financier.md)
-  - [Flan](./flan_cremeu.md)
-- [Recettes salées](./recettes_salees.md)
-  - [Pain à Jéremy](./pain_jeremy.md)
-  - [Broa](./Broa.md)
+[Les recettes de Pedro](README.md)
 
-  
-  
+- [Recettes salées](sale/README.md)
+  - [Broa](sale/broa.md)
+  - [Pain à Jéremy](sale/pain_jeremy.md)
+- [Recettes sucrées](sucre/README.md)
+  - [Cannelés](sucre/canneles.md)
+  - [Financier](sucre/financier.md)
+  - [Flan](sucre/flan.md)
+  - [Pâte à tartiner](sucre/pate_a_tartiner.md)

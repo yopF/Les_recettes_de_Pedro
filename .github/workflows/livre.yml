@@ -1,0 +1,80 @@
+# Publie le livre et l'application sur GitHub Pages à chaque push sur main.
+# Avant la construction, les liens déposés dans a_importer/ sont convertis en
+# recettes (source citée) et le sommaire est régénéré ; ces changements sont
+# recommités sur main.
+name: Livre
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: livre
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook,trunk
+
+      - name: Importer les liens en attente
+        run: cargo run --quiet -p recettes-cli -- file
+
+      - name: Régénérer le sommaire
+        run: cargo run --quiet -p recettes-cli -- summary
+
+      - name: Enregistrer les recettes importées dans le dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Livre : import des liens et mise à jour du sommaire"
+            for essai in 1 2 3; do
+              git pull --rebase origin main && git push origin HEAD:main && break
+              sleep 5
+            done
+          fi
+
+      - name: Construire le livre
+        run: mdbook build Les_recettes_de_Pedro
+
+      - name: Construire l'application
+        working-directory: app
+        run: trunk build --release --public-url "/${GITHUB_REPOSITORY#*/}/app/"
+
+      - name: Assembler le site
+        run: cp -r app/dist Les_recettes_de_Pedro/book/app
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Les_recettes_de_Pedro/book
+
+  deployer:
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4

@@ -3,7 +3,7 @@ Pain sans pétrissage.
 ![Pain_jerem](pain_jerem.png)
 ## Ingrédients : 
 
-- 400 g
+- 400 g d'eau
 - 1 sachet de levure boulangère (5g)
 - 450g de farine (T55)
 - 1CàC de sel fin 
