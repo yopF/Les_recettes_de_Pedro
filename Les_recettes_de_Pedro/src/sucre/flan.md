@@ -2,7 +2,11 @@
 ![flan](flan.png)
 Très bonne recette de flan super crémeux. 
 Il est tout à fait possible de découper la recette. Par exemple, je prépare souvent la pate sucrée la veille ainsi que l'appreil. Puis je fais le montage et la cuisson le lendemain.
-Recette de Norbet Tarayre : [Vidéo](https://www.youtube.com/watch?v=4qof41d2qxE) 
+
+> **Source :** [YouTube](https://www.youtube.com/watch?v=4qof41d2qxE) — recette de Norbert Tarayre
+
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/4qof41d2qxE" title="Recette de Norbert : Le flan pâtissier" style="width:100%;aspect-ratio:16/9;border:0" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+
 ## Ingrédients : 
 Pâte sucrée : 
 - 110g beurre

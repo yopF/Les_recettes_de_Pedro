@@ -11,4 +11,3 @@
   - [Financier](sucre/financier.md)
   - [Flan](sucre/flan.md)
   - [Pâte à tartiner](sucre/pate_a_tartiner.md)
-  - [Recette de Norbert : Le flan patissier (la bonne version 😘)](sucre/recette-de-norbert-le-flan-patissier-la-bonne-version.md)
