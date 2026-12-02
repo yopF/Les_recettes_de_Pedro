@@ -38,6 +38,9 @@ jobs:
 
       - name: Importer les liens en attente
         run: cargo run --quiet -p recettes-cli -- file
+        env:
+          # Facultatif : clé de l'API YouTube Data pour lire la description des vidéos.
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
       - name: Régénérer le sommaire
         run: cargo run --quiet -p recettes-cli -- summary

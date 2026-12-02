@@ -8,6 +8,7 @@
 //! Ce crate n'a pas de dépendance système : il est utilisé à la fois par la CLI
 //! (sur PC et dans GitHub Actions) et par l'application web compilée en WebAssembly.
 
+pub mod heuristique;
 pub mod import;
 pub mod sommaire;
 pub mod texte;
@@ -25,6 +26,9 @@ pub struct Recette {
     pub repos: Option<String>,
     /// Nom du fichier image, relatif au fichier Markdown de la recette.
     pub image: Option<String>,
+    /// Identifiant d'une vidéo YouTube à intégrer dans la page.
+    #[serde(default)]
+    pub video: Option<String>,
     /// Texte libre affiché sous l'en-tête : avis, astuces, adaptations…
     pub introduction: Option<String>,
     pub ingredients: Vec<Ingredient>,
@@ -102,6 +106,14 @@ impl Recette {
         if let Some(image) = non_vide(&self.image) {
             md.push_str(&format!("![{}]({})\n\n", self.titre.trim(), image));
         }
+        if let Some(id) = non_vide(&self.video) {
+            md.push_str(&format!(
+                "<div class=\"video\"><iframe src=\"https://www.youtube-nocookie.com/embed/{id}\" \
+                 title=\"{}\" style=\"width:100%;aspect-ratio:16/9;border:0\" loading=\"lazy\" \
+                 allow=\"encrypted-media; picture-in-picture\" allowfullscreen></iframe></div>\n\n",
+                self.titre.trim().replace('"', "&quot;")
+            ));
+        }
 
         // Encadré : source et informations pratiques.
         let mut encadre: Vec<String> = Vec::new();
@@ -122,9 +134,13 @@ impl Recette {
         }
         if self.import_incomplet {
             encadre.push(
-                "⚠️ *Import automatique incomplet : la page d'origine ne décrit pas la recette \
-                 dans un format lisible automatiquement. À compléter depuis la source.*"
-                    .to_string(),
+                if self.video.is_some() {
+                    "⚠️ *La recette est expliquée dans la vidéo : ingrédients et étapes à compléter.*"
+                } else {
+                    "⚠️ *Import automatique incomplet : ingrédients ou étapes introuvables sur la \
+                     page d'origine. À compléter depuis la source.*"
+                }
+                .to_string(),
             );
         }
         if !encadre.is_empty() {

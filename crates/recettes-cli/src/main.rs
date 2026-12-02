@@ -16,7 +16,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use recette_core::import::{recette_depuis_html, recette_inaccessible};
+use recette_core::import::{id_youtube, recette_depuis_html, recette_inaccessible, recette_youtube};
 use recette_core::sommaire::{self, Categorie, Chapitre};
 use recette_core::texte::slug;
 use recette_core::Recette;
@@ -167,15 +167,18 @@ fn majuscule(s: &str) -> String {
     }
 }
 
-fn telecharger(url: &str) -> Resultat<String> {
-    let agent = ureq::AgentBuilder::new()
+fn agent() -> ureq::Agent {
+    ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(30))
         .user_agent(
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) \
              Chrome/131.0 Safari/537.36",
         )
-        .build();
-    let reponse = agent
+        .build()
+}
+
+fn telecharger(url: &str) -> Resultat<String> {
+    let reponse = agent()
         .get(url)
         .set("Accept", "text/html,application/xhtml+xml")
         .set("Accept-Language", "fr-FR,fr;q=0.9,en;q=0.5")
@@ -188,15 +191,90 @@ fn importer(livre: &Path, url: &str, categorie: &str, note: Option<&str>) -> Res
     if !(url.starts_with("http://") || url.starts_with("https://")) {
         return Err(format!("lien invalide : {url}").into());
     }
-    let mut recette = match telecharger(url) {
-        Ok(html) => recette_depuis_html(&html, url),
-        Err(e) => {
-            eprintln!("avertissement : téléchargement impossible ({e}), fiche minimale créée");
-            recette_inaccessible(url)
+    let mut recette = if let Some(id) = id_youtube(url) {
+        importer_youtube(&id, url)
+    } else {
+        match telecharger(url) {
+            Ok(html) => recette_depuis_html(&html, url),
+            Err(e) => {
+                eprintln!("avertissement : téléchargement impossible ({e}), fiche minimale créée");
+                recette_inaccessible(url)
+            }
         }
     };
+    if recette.import_incomplet {
+        eprintln!("avertissement : {url} : ingrédients ou étapes introuvables, fiche à compléter");
+    }
     recette.introduction = note.map(str::trim).filter(|n| !n.is_empty()).map(String::from);
+    // Un lien renvoyé remplace la fiche incomplète créée lors d'un essai précédent.
+    if let Some(ancienne) = fiche_incomplete(livre, url) {
+        println!("Remplace la fiche incomplète {}", ancienne.display());
+        fs::remove_file(ancienne)?;
+    }
     enregistrer(livre, &slug(categorie), &recette)
+}
+
+fn json(url: &str, params: &[(&str, &str)]) -> Resultat<serde_json::Value> {
+    let mut requete = agent().get(url);
+    for (k, v) in params {
+        requete = requete.query(k, v);
+    }
+    Ok(serde_json::from_str(&requete.call()?.into_string()?)?)
+}
+
+/// Vidéo YouTube : titre et chaîne via oEmbed (public), description via l'API
+/// YouTube Data si la variable `YOUTUBE_API_KEY` est définie.
+fn importer_youtube(id: &str, url: &str) -> Recette {
+    let page = format!("https://www.youtube.com/watch?v={id}");
+    let (mut titre, mut chaine, mut description) = (None, None, None);
+
+    if let Ok(cle) = std::env::var("YOUTUBE_API_KEY") {
+        if !cle.trim().is_empty() {
+            match json(
+                "https://www.googleapis.com/youtube/v3/videos",
+                &[("part", "snippet"), ("id", id), ("key", cle.trim())],
+            ) {
+                Ok(v) => {
+                    let sn = &v["items"][0]["snippet"];
+                    titre = sn["title"].as_str().map(String::from);
+                    chaine = sn["channelTitle"].as_str().map(String::from);
+                    description = sn["description"].as_str().map(String::from);
+                }
+                Err(e) => eprintln!("avertissement : API YouTube Data : {e}"),
+            }
+        }
+    } else {
+        eprintln!("info : YOUTUBE_API_KEY absente, description de la vidéo non lue");
+    }
+    if titre.is_none() || chaine.is_none() {
+        match json("https://www.youtube.com/oembed", &[("url", &page), ("format", "json")]) {
+            Ok(v) => {
+                titre = titre.or_else(|| v["title"].as_str().map(String::from));
+                chaine = chaine.or_else(|| v["author_name"].as_str().map(String::from));
+            }
+            Err(e) => eprintln!("avertissement : oEmbed YouTube : {e}"),
+        }
+    }
+    recette_youtube(id, url, titre, chaine, description.as_deref())
+}
+
+/// Fiche déjà importée depuis ce lien et restée incomplète.
+fn fiche_incomplete(livre: &Path, url: &str) -> Option<PathBuf> {
+    let motif = format!("]({url})");
+    for dossier in fs::read_dir(src(livre)).ok()?.filter_map(Result::ok) {
+        let Ok(fichiers) = fs::read_dir(dossier.path()) else { continue };
+        for f in fichiers.filter_map(Result::ok) {
+            let p = f.path();
+            if p.extension().is_some_and(|x| x == "md") {
+                if let Ok(md) = fs::read_to_string(&p) {
+                    if md.contains(&motif) && md.contains("⚠️") {
+                        return Some(p);
+                    }
+                }
+            }
+        }
+    }
+    None
 }
 
 fn enregistrer(livre: &Path, categorie: &str, recette: &Recette) -> Resultat<PathBuf> {

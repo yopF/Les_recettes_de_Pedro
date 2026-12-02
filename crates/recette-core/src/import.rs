@@ -1,44 +1,143 @@
-//! Import d'une recette depuis une page web.
+//! Import d'une recette depuis une page web ou une vidéo.
 //!
-//! La grande majorité des sites de cuisine (Marmiton, 750g, Journal des Femmes,
-//! Cuisine AZ, blogs WordPress…) décrivent leurs recettes avec les données
-//! structurées schema.org/Recipe en JSON-LD, pour Google. On lit ces données :
-//! aucune heuristique fragile sur la mise en page, et aucun service externe.
+//! Trois niveaux, du plus fiable au plus approximatif :
+//!
+//! 1. les données structurées schema.org/Recipe (JSON-LD) que publient la plupart
+//!    des sites de cuisine (Marmiton, 750g, blogs WordPress avec greffon recette…) ;
+//! 2. à défaut, la lecture de la page elle-même : titres « Ingrédients »,
+//!    « Préparation », listes et paragraphes (voir [`crate::heuristique`]) ;
+//! 3. pour une vidéo YouTube, le titre, la chaîne et la description
+//!    (voir [`recette_youtube`]).
 //!
 //! La photo du site n'est volontairement pas reprise : elle appartient à son
 //! auteur. La source est toujours citée.
 
 use serde_json::Value;
 
+use crate::heuristique::{blocs_html, blocs_texte, extraire, Extrait};
 use crate::texte::{duree_lisible, nettoyer};
 use crate::{Etape, Ingredient, Recette, Source};
 
 /// Construit une recette à partir du HTML d'une page.
 ///
-/// Renvoie toujours une recette : si la page ne contient pas de données
-/// exploitables, on obtient une fiche minimale (titre + source) marquée
+/// Renvoie toujours une recette : si la page ne contient rien d'exploitable, on
+/// obtient une fiche minimale (titre + source) marquée
 /// [`Recette::import_incomplet`], pour ne jamais perdre un lien envoyé.
 pub fn recette_depuis_html(html: &str, url: &str) -> Recette {
     let site = meta(html, "og:site_name");
-    let mut recette = blocs_json_ld(html)
+    let json_ld: Vec<Value> = blocs_json_ld(html)
         .iter()
         .filter_map(|bloc| serde_json::from_str::<Value>(bloc).ok())
-        .find_map(|v| trouver_recette(&v).map(depuis_schema))
+        .collect();
+    let mut recette = json_ld
+        .iter()
+        .find_map(|v| trouver_recette(v).map(depuis_schema))
         .unwrap_or_default();
+
+    // Pas de données de recette : on lit la page comme un humain.
+    if recette.ingredients.is_empty() || recette.etapes.is_empty() {
+        let x = extraire(&blocs_html(html));
+        completer(&mut recette, x);
+    }
 
     if recette.titre.trim().is_empty() {
         recette.titre = meta(html, "og:title")
             .or_else(|| balise_title(html))
             .unwrap_or_else(|| "Recette importée".to_string());
     }
-    if recette.ingredients.is_empty() && recette.etapes.is_empty() {
-        recette.import_incomplet = true;
-    }
+    recette.import_incomplet = recette.ingredients.is_empty() || recette.etapes.is_empty();
+
     let source = recette.source.get_or_insert_with(Source::default);
     source.url = Some(url.to_string());
     if source.nom.is_none() {
         source.nom = site;
     }
+    if source.auteur.is_none() {
+        // Auteur de l'article (Article, BlogPosting…) quand il n'y a pas de Recipe.
+        source.auteur = json_ld.iter().find_map(auteur_article);
+    }
+    recette
+}
+
+/// Complète une recette avec ce que l'extracteur de texte a trouvé.
+fn completer(r: &mut Recette, x: Extrait) {
+    if r.titre.trim().is_empty() {
+        r.titre = x.titre.unwrap_or_default();
+    }
+    r.portions = r.portions.take().or(x.portions);
+    r.preparation = r.preparation.take().or(x.preparation);
+    r.cuisson = r.cuisson.take().or(x.cuisson);
+    r.repos = r.repos.take().or(x.repos);
+    if r.ingredients.is_empty() {
+        r.ingredients = x.ingredients;
+    }
+    if r.etapes.is_empty() {
+        r.etapes = x.etapes;
+    }
+}
+
+fn auteur_article(v: &Value) -> Option<String> {
+    match v {
+        Value::Object(o) => {
+            if let Some(a) = o.get("author").and_then(auteurs) {
+                return Some(a);
+            }
+            o.get("@graph").and_then(auteur_article)
+        }
+        Value::Array(a) => a.iter().find_map(auteur_article),
+        _ => None,
+    }
+}
+
+/// Identifiant d'une vidéo YouTube (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, `live/`).
+pub fn id_youtube(url: &str) -> Option<String> {
+    let hote = crate::texte::domaine(url)?;
+    let reste = url.split_once("://").map(|(_, r)| r).unwrap_or(url);
+    let chemin = reste.split_once('/').map(|(_, c)| c).unwrap_or("");
+    let id = if hote == "youtu.be" {
+        chemin.split(['?', '#', '/']).next()
+    } else if hote.ends_with("youtube.com") || hote.ends_with("youtube-nocookie.com") {
+        if let Some(q) = chemin.split_once('?').map(|(_, q)| q) {
+            q.split('&').find_map(|p| p.strip_prefix("v="))
+        } else {
+            None
+        }
+        .or_else(|| {
+            ["shorts/", "embed/", "live/", "v/"]
+                .iter()
+                .find_map(|p| chemin.strip_prefix(p))
+                .and_then(|c| c.split(['?', '#', '/']).next())
+        })
+    } else {
+        None
+    }?;
+    let id = id.split('#').next()?;
+    (id.len() >= 6 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+        .then(|| id.to_string())
+}
+
+/// Recette à partir d'une vidéo YouTube : titre et chaîne (oEmbed), description
+/// (API YouTube Data, si disponible). La vidéo est intégrée à la page du livre.
+pub fn recette_youtube(
+    id: &str,
+    url: &str,
+    titre: Option<String>,
+    chaine: Option<String>,
+    description: Option<&str>,
+) -> Recette {
+    let x = description.map(|d| extraire(&blocs_texte(d))).unwrap_or_default();
+    let mut recette = Recette {
+        titre: titre.unwrap_or_else(|| "Recette en vidéo".to_string()),
+        video: Some(id.to_string()),
+        source: Some(Source {
+            url: Some(url.to_string()),
+            nom: Some("YouTube".to_string()),
+            auteur: chaine,
+        }),
+        ..Default::default()
+    };
+    completer(&mut recette, Extrait { titre: None, ..x });
+    recette.import_incomplet = recette.ingredients.is_empty() || recette.etapes.is_empty();
     recette
 }
 
@@ -246,6 +345,7 @@ fn depuis_schema(r: &Value) -> Recette {
         cuisson: champ(r, "cookTime").and_then(|d| duree_lisible(&d)),
         repos: None,
         image: None,
+        video: None,
         introduction: None,
         ingredients,
         etapes,
@@ -353,6 +453,44 @@ mod tests {
         let r = recette_depuis_html(page, "https://www.blog.fr/pain");
         assert_eq!(r.etapes.iter().map(|e| e.texte.as_str()).collect::<Vec<_>>(), ["Mélanger.", "Cuire."]);
         assert!(r.to_markdown().contains("**Source :** [blog.fr](https://www.blog.fr/pain)"));
+    }
+
+    #[test]
+    fn page_texte_libre() {
+        let page = r#"<html><head><meta property="og:site_name" content="Villages">
+<script type="application/ld+json">{"@graph":[{"@type":"Article","author":{"name":"Chantille"}}]}</script></head>
+<body><h1>Blanquette</h1><h2>Ingrédients (4 personnes)</h2><ul><li>800 g de veau</li></ul>
+<h2>Préparation</h2><p>Cuire la viande doucement 1 h 30.</p></body></html>"#;
+        let r = recette_depuis_html(page, "https://villages.fr/blanquette");
+        assert_eq!(r.titre, "Blanquette");
+        assert_eq!(r.portions.as_deref(), Some("4 personnes"));
+        assert_eq!(r.ingredients, vec![Ingredient::Ligne("800 g de veau".into())]);
+        assert_eq!(r.etapes.len(), 1);
+        assert!(!r.import_incomplet);
+        assert!(r.to_markdown().contains("**Source :** [Villages](https://villages.fr/blanquette) — recette de Chantille"));
+    }
+
+    #[test]
+    fn identifiants_youtube() {
+        for u in [
+            "https://www.youtube.com/watch?v=4qof41d2qxE",
+            "https://m.youtube.com/watch?feature=share&v=4qof41d2qxE&t=10",
+            "https://youtu.be/4qof41d2qxE?si=abc",
+            "https://www.youtube.com/shorts/4qof41d2qxE",
+        ] {
+            assert_eq!(id_youtube(u).as_deref(), Some("4qof41d2qxE"), "{u}");
+        }
+        assert_eq!(id_youtube("https://www.marmiton.org/recettes/x.aspx"), None);
+    }
+
+    #[test]
+    fn video_sans_description() {
+        let r = recette_youtube("4qof41d2qxE", "https://youtu.be/4qof41d2qxE", Some("Le flan".into()), Some("Norbert Tarayre".into()), None);
+        let md = r.to_markdown();
+        assert!(r.import_incomplet);
+        assert!(md.contains("youtube-nocookie.com/embed/4qof41d2qxE"));
+        assert!(md.contains("**Source :** [YouTube](https://youtu.be/4qof41d2qxE) — recette de Norbert Tarayre"));
+        assert!(md.contains("La recette est expliquée dans la vidéo"));
     }
 
     #[test]

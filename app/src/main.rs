@@ -290,6 +290,7 @@ fn Saisie(reglages: RwSignal<Reglages>, categories: Categories) -> impl IntoView
             repos: optionnel(repos.get()),
             cuisson: optionnel(cuisson.get()),
             image: photo.get().map(|_| format!("{}.jpg", slug(&titre.get()))),
+            video: None,
             introduction: optionnel(introduction.get()),
             ingredients: ingredients_depuis_texte(&ingredients.get()),
             etapes: etapes_depuis_texte(&etapes.get()),
