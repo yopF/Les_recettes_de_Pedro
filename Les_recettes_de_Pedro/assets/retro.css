@@ -108,8 +108,17 @@ body {
 
 .content h2::before, .content h2::after {
     content: "";
-    flex: 1;
+    flex: 1 0 1.2em;
     border-top: 1px solid var(--filet);
+}
+
+.content h2 {
+    line-height: 1.25;
+    text-align: center;
+}
+
+.content h2 > a.header {
+    flex: 0 1 auto;
 }
 
 /* Parties d'une recette (« Pâte sucrée », « Appareil à flan »). */
