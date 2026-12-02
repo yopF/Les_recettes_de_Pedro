@@ -183,7 +183,9 @@ fn ajouter_instructions(v: &Value, partie: Option<&str>, etapes: &mut Vec<Etape>
             let type_ = o.get("@type").and_then(Value::as_str).unwrap_or("");
             if let Some(elements) = o.get("itemListElement") {
                 let nom = if type_.ends_with("HowToSection") {
-                    o.get("name").and_then(texte)
+                    o.get("name")
+                        .and_then(texte)
+                        .map(|n| n.trim_end_matches(':').trim().to_string())
                 } else {
                     None
                 };
@@ -196,6 +198,16 @@ fn ajouter_instructions(v: &Value, partie: Option<&str>, etapes: &mut Vec<Etape>
     }
 }
 
+/// Corrige les parenthèses produites par certains greffons WordPress :
+/// `milk (, full fat)` → `milk (full fat)`, `((Note 2))` → `(Note 2)`.
+fn nettoyer_ingredient(l: &str) -> String {
+    let mut s = l.replace("(, ", "(").replace("( ", "(");
+    if s.contains("((") {
+        s = s.replace("((", "(").replace("))", ")");
+    }
+    s
+}
+
 fn depuis_schema(r: &Value) -> Recette {
     let ingredients = r
         .get("recipeIngredient")
@@ -206,7 +218,7 @@ fn depuis_schema(r: &Value) -> Recette {
         })
         .unwrap_or_default()
         .into_iter()
-        .map(Ingredient::Ligne)
+        .map(|l| Ingredient::Ligne(nettoyer_ingredient(&l)))
         .collect();
 
     let mut etapes = Vec::new();
@@ -308,12 +320,12 @@ mod tests {
  {"@type":"WebSite","name":"Ma Cuisine"},
  {"@type":["Recipe"],"name":"Financiers aux amandes","author":{"@type":"Person","name":"Julie"},
   "recipeYield":["12","12 financiers"],"prepTime":"PT15M","cookTime":"PT15M",
-  "recipeIngredient":["100 g de poudre d&#039;amandes","4 blancs d'œufs"],
+  "recipeIngredient":["100 g de poudre d&#039;amandes","4 blancs d'œufs","1 l lait (, entier) ((Note 1))"],
   "recipeInstructions":[
     {"@type":"HowToSection","name":"Pâte","itemListElement":[
        {"@type":"HowToStep","text":"<p>Mélanger les poudres.</p>"},
        {"@type":"HowToStep","text":"Ajouter les blancs."}]},
-    {"@type":"HowToSection","name":"Cuisson","itemListElement":[
+    {"@type":"HowToSection","name":"Cuisson :","itemListElement":[
        {"@type":"HowToStep","text":"Cuire 15 min à 180 °C."}]}
   ]}
 ]}</script></head><body></body></html>"#;
@@ -325,6 +337,7 @@ mod tests {
         assert_eq!(r.portions.as_deref(), Some("12 financiers"));
         assert_eq!(r.preparation.as_deref(), Some("15 min"));
         assert_eq!(r.ingredients[0], Ingredient::Ligne("100 g de poudre d'amandes".into()));
+        assert_eq!(r.ingredients[2], Ingredient::Ligne("1 l lait (entier) (Note 1)".into()));
         assert_eq!(r.etapes.len(), 3);
         assert_eq!(r.etapes[0].partie.as_deref(), Some("Pâte"));
         assert_eq!(r.etapes[0].texte, "Mélanger les poudres.");
