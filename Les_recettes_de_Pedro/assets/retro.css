@@ -340,20 +340,22 @@ main.recette p.groupe strong {
     margin: 0;
     padding: 0;
     border: none;
+    font-size: 1.7rem;
+    line-height: 1;
 }
 
 .etape .num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 2em;
-    height: 2em;
+    min-width: 1.9em;
+    height: 1.9em;
     padding: 0 0.45em;
     border: 2px solid var(--terracotta);
     border-radius: 999px;
     color: var(--terracotta);
     font-family: "Playfair Display", Georgia, serif;
-    font-size: 0.85em;
+    font-size: 1em;
     font-weight: 800;
     font-style: normal;
     box-sizing: border-box;
