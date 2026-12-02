@@ -1,56 +1,96 @@
 # Flan
-![flan](flan.png)
-Très bonne recette de flan super crémeux. 
-Il est tout à fait possible de découper la recette. Par exemple, je prépare souvent la pate sucrée la veille ainsi que l'appreil. Puis je fais le montage et la cuisson le lendemain.
+
+![Flan](flan.png)
 
 > **Source :** [YouTube](https://www.youtube.com/watch?v=4qof41d2qxE) — recette de Norbert Tarayre
+>
+> **Repos :** 1 nuit · **Cuisson :** 40 min à 170 °C
 
 <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/4qof41d2qxE" title="Recette de Norbert : Le flan pâtissier" style="width:100%;aspect-ratio:16/9;border:0" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 
-## Ingrédients : 
-Pâte sucrée : 
-- 110g beurre
-- 90g Sucre Glace
-- 2g Sel
-- 280g Farine
-- 2 oeufs
-Appareil à flan : 
-- 590g lait
-- 2 gousse vanille ou bien de la poudre de vanille à mettre au jugé :)
-- 90g sucre
-- Maizena 66g
-- Creme Epaisse 110g (ou crème liquide 110gr)
-- Beurre Doux 36g
-- 4 oeufs
-## Etapes de préparation : 
-### Pâte sucrée 
-#### Etape 1 :
-Dans un robot mélanger le sucre et la beurre et le rendre cremeux. à la fin ajouter le sel.  
-#### Etape 2 :
-ajouter la farine. 
-#### Etape 3 : 
-ajouter les oeufs + la vanille(optionnel)
-#### Etape 4 : 
-Faire une boule puis l'abaisser la pate en lui donnant un début de forme. La filmer et la mettre au frigo au moins une bonne heure ou bien jusqu'à utilisation.  
-### Appareil à flan 
-#### Etape 1 : 
-Mettre une pélicule d'eau dans la casserole puis mettre le lait à chauffer avec la vanille jusqu'à ébulition. 
-#### Etape 2 :
-Pendant que le lait chauffe, mélanger les oeufs (entiers), le sucre et la maizena pour que ça blanchisse. 
-#### Etape 3 : 
-Une fois le lait à temprérature, l'ajouter en deux fois au mélange sucre/oeuf afin d'éviter un choc thermique et que les oeufs ne cuissent. une fois le mélange homogène, remettre sur le feux et laisser cuire. 
-#### Etape 4 :
-Une fois que le mélange a épaissi, laisser cuire une ou deux minutes pour cuire d'amidon. 
-#### Etape 5 :
-Lorsque l'appreil est prêt, ajouter la crème fraiche et le beurre et mélanger énergiquement.
-#### Etape 6 :
-filmer au contacte et mettre au frigo au moins 2h ou jusqu'à utilisation.  
-### montage et cuisson 
-#### Etape 1 :
-Sortir l'appreil du frigo et le détentre (rebattre un peu au fouet) pour améliorer la cuisson.
-#### Etape 2 :
-Sortir la pâte sucrée du frigo et l'abaisser (plus c'st fin meilleur c'est mais plus c'est risqué à démouler)
-#### Etape 3 :
-Foncer un moule pour le moment je n'ai fait qu'utiliser des moules dont le cerclage s'enlève mais la prochaine fois j'essayerai avec un cercle à tarte. 
-#### Etape 4 :
-Mettre l'appreil dans le moule foncer et faire cuire 170°C pendant 40min. Chez moi le flan est resté un peu blanc j'ai donc donné de la couleur en mettant la position grill durant quelques minutes. 
+Très bonne recette de flan super crémeux.
+Il est tout à fait possible de découper la recette. Par exemple, je prépare souvent la pâte sucrée la veille ainsi que l'appareil, puis je fais le montage et la cuisson le lendemain.
+
+## Ingrédients
+
+**Pâte sucrée**
+
+- 110 g de beurre
+- 90 g de sucre glace
+- 2 g de sel
+- 280 g de farine
+- 2 œufs
+
+**Appareil à flan**
+
+- 590 g de lait
+- 2 gousses de vanille (ou de la poudre de vanille, au jugé)
+- 90 g de sucre
+- 66 g de Maïzena
+- 110 g de crème épaisse (ou de crème liquide)
+- 36 g de beurre doux
+- 4 œufs
+
+## Étapes de préparation
+
+### Pâte sucrée
+
+#### Étape 1
+
+Dans un robot, mélanger le sucre et le beurre et les rendre crémeux. À la fin, ajouter le sel.
+
+#### Étape 2
+
+Ajouter la farine.
+
+#### Étape 3
+
+Ajouter les œufs, et la vanille si on le souhaite.
+
+#### Étape 4
+
+Faire une boule puis abaisser la pâte en lui donnant un début de forme. La filmer et la mettre au frigo au moins une bonne heure, ou jusqu'à utilisation.
+
+### Appareil à flan
+
+#### Étape 1
+
+Mettre une pellicule d'eau dans la casserole, puis y faire chauffer le lait avec la vanille jusqu'à ébullition.
+
+#### Étape 2
+
+Pendant que le lait chauffe, mélanger les œufs entiers, le sucre et la Maïzena pour que ça blanchisse.
+
+#### Étape 3
+
+Une fois le lait à température, l'ajouter en deux fois au mélange sucre-œufs, afin d'éviter un choc thermique et que les œufs ne cuisent. Une fois le mélange homogène, remettre sur le feu et laisser cuire.
+
+#### Étape 4
+
+Une fois que le mélange a épaissi, laisser cuire encore une ou deux minutes pour cuire l'amidon.
+
+#### Étape 5
+
+Lorsque l'appareil est prêt, ajouter la crème et le beurre et mélanger énergiquement.
+
+#### Étape 6
+
+Filmer au contact et mettre au frigo au moins 2 h, ou jusqu'à utilisation.
+
+### Montage et cuisson
+
+#### Étape 1
+
+Sortir l'appareil du frigo et le détendre (le rebattre un peu au fouet) pour améliorer la cuisson.
+
+#### Étape 2
+
+Sortir la pâte sucrée du frigo et l'abaisser (plus c'est fin, meilleur c'est, mais plus c'est risqué à démouler).
+
+#### Étape 3
+
+Foncer un moule. Pour le moment, je n'ai utilisé que des moules dont le cerclage s'enlève ; la prochaine fois, j'essaierai avec un cercle à tarte.
+
+#### Étape 4
+
+Verser l'appareil dans le moule foncé et faire cuire à 170 °C pendant 40 min. Chez moi, le flan est resté un peu blanc : je lui ai donc donné de la couleur en passant le four en position grill quelques minutes.

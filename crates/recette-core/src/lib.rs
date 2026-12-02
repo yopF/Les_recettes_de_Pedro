@@ -106,15 +106,6 @@ impl Recette {
         if let Some(image) = non_vide(&self.image) {
             md.push_str(&format!("![{}]({})\n\n", self.titre.trim(), image));
         }
-        if let Some(id) = non_vide(&self.video) {
-            md.push_str(&format!(
-                "<div class=\"video\"><iframe src=\"https://www.youtube-nocookie.com/embed/{id}\" \
-                 title=\"{}\" style=\"width:100%;aspect-ratio:16/9;border:0\" loading=\"lazy\" \
-                 allow=\"encrypted-media; picture-in-picture\" allowfullscreen></iframe></div>\n\n",
-                self.titre.trim().replace('"', "&quot;")
-            ));
-        }
-
         // Encadré : source et informations pratiques.
         let mut encadre: Vec<String> = Vec::new();
         if let Some(citation) = self.source.as_ref().and_then(Source::citation) {
@@ -145,6 +136,15 @@ impl Recette {
         }
         if !encadre.is_empty() {
             md.push_str(&format!("> {}\n\n", encadre.join("\n>\n> ")));
+        }
+
+        if let Some(id) = non_vide(&self.video) {
+            md.push_str(&format!(
+                "<div class=\"video\"><iframe src=\"https://www.youtube-nocookie.com/embed/{id}\" \
+                 title=\"{}\" style=\"width:100%;aspect-ratio:16/9;border:0\" loading=\"lazy\" \
+                 allow=\"encrypted-media; picture-in-picture\" allowfullscreen></iframe></div>\n\n",
+                self.titre.trim().replace('"', "&quot;")
+            ));
         }
 
         if let Some(intro) = non_vide(&self.introduction) {

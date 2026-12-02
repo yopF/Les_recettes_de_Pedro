@@ -1,0 +1,401 @@
+/* Thème « carnet de recettes » pour mdBook.
+ * Papier crème, encre brune, terracotta ; titres Playfair Display, texte Lora.
+ * La mise en forme propre aux recettes (pastilles, cases, étapes) s'appuie sur
+ * les classes ajoutées par recette.js. */
+@import url("https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap");
+
+html.light, html.rust, html.coal, html.navy, html.ayu {
+    --papier: #f6efe0;
+    --fiche: #fffaf0;
+    --encre: #3b2f26;
+    --encre-douce: #7a6452;
+    --terracotta: #b5532a;
+    --terracotta-fonce: #8f3f1f;
+    --olive: #6b7340;
+    --filet: #d9c9a8;
+
+    --bg: var(--papier);
+    --fg: var(--encre);
+    --sidebar-bg: #ebdfc6;
+    --sidebar-fg: #5a4636;
+    --sidebar-non-existant: #a8957d;
+    --sidebar-active: var(--terracotta);
+    --sidebar-spacer: var(--filet);
+    --sidebar-header-border-color: var(--filet);
+    --scrollbar: #cbb895;
+    --icons: #8a7360;
+    --icons-hover: var(--terracotta);
+    --links: var(--terracotta-fonce);
+    --inline-code-color: #6b4f3a;
+    --theme-popup-bg: var(--fiche);
+    --theme-popup-border: var(--filet);
+    --theme-hover: #ebdfc6;
+    --quote-bg: #f1e6cf;
+    --quote-border: var(--terracotta);
+    --warning-border: var(--terracotta);
+    --table-border-color: var(--filet);
+    --table-header-bg: #e6d7b9;
+    --table-alternate-bg: #f1e8d4;
+    --searchbar-border-color: #cbb895;
+    --searchbar-bg: var(--fiche);
+    --searchbar-fg: var(--encre);
+    --searchbar-shadow-color: #cbb895;
+    --searchresults-header-fg: var(--encre-douce);
+    --searchresults-border-color: var(--filet);
+    --searchresults-li-bg: #f1e6cf;
+    --search-mark-bg: #f3c98b;
+    --color-scheme: light;
+    color-scheme: light;
+}
+
+html {
+    font-family: "Lora", Georgia, "Times New Roman", serif;
+}
+
+body {
+    background: var(--papier);
+}
+
+.content {
+    font-size: 1.7rem;
+    line-height: 1.65;
+}
+
+.content h1, .content h2, .content h3, .content h4,
+.menu-title {
+    font-family: "Playfair Display", Georgia, serif;
+    color: var(--encre);
+}
+
+.menu-title {
+    font-style: italic;
+    font-weight: 600;
+}
+
+.content a.header:link, .content a.header:visited {
+    color: inherit;
+}
+
+/* Titre de page : centré, avec un fleuron. */
+.content h1 {
+    text-align: center;
+    font-weight: 800;
+    font-size: 2.3em;
+    line-height: 1.15;
+    margin: 0.4em 0 0.6em;
+    letter-spacing: 0.01em;
+}
+
+.content h1::after {
+    content: "❦";
+    display: block;
+    color: var(--terracotta);
+    font-size: 0.45em;
+    margin-top: 0.35em;
+}
+
+/* Sections : petites capitales entre deux filets. */
+.content h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    color: var(--terracotta-fonce);
+    margin-top: 1.8em;
+}
+
+.content h2::before, .content h2::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--filet);
+}
+
+/* Parties d'une recette (« Pâte sucrée », « Appareil à flan »). */
+.content h3:not(.etape) {
+    font-style: italic;
+    font-weight: 600;
+    color: var(--terracotta);
+    border-bottom: 1px dashed var(--filet);
+    padding-bottom: 0.15em;
+}
+
+.content blockquote {
+    border-radius: 0;
+}
+
+/* ---------- Fiche recette ---------- */
+
+main.recette {
+    background: var(--fiche);
+    border: 1px solid var(--filet);
+    border-top: 6px double var(--terracotta);
+    box-shadow: 6px 6px 0 #e7dbc2;
+    padding: 1.6em 2.2em 2.2em;
+    margin-top: 1em;
+    margin-bottom: 3em;
+}
+
+@media (max-width: 600px) {
+    main.recette {
+        padding: 1em 1.1em 1.6em;
+        box-shadow: 3px 3px 0 #e7dbc2;
+    }
+    .content h1 { font-size: 1.9em; }
+}
+
+/* Photo façon polaroïd. */
+main.recette p.photo {
+    text-align: center;
+    margin: 0.5em 0 1.4em;
+}
+
+main.recette p.photo img {
+    width: 100%;
+    max-height: 380px;
+    object-fit: cover;
+    background: #fff;
+    padding: 10px 10px 34px;
+    border: 1px solid #e4d8bf;
+    box-shadow: 0 3px 8px rgba(59, 47, 38, 0.18);
+    transform: rotate(-1.2deg);
+}
+
+/* Pastilles d'informations. */
+.infos-recette {
+    text-align: center;
+    margin: 0 0 1.4em;
+}
+
+.infos-recette .pastilles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5em;
+    margin: 0.6em 0;
+}
+
+.pastille {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4em;
+    border: 1px dashed var(--terracotta);
+    border-radius: 999px;
+    padding: 0.15em 0.9em;
+    font-size: 0.85em;
+    background: var(--papier);
+    white-space: nowrap;
+}
+
+.pastille .libelle {
+    font-variant: small-caps;
+    letter-spacing: 0.05em;
+    color: var(--encre-douce);
+}
+
+.infos-recette .source {
+    font-style: italic;
+    color: var(--encre-douce);
+    font-size: 0.9em;
+    margin: 0.3em 0;
+}
+
+.infos-recette .alerte {
+    display: inline-block;
+    font-size: 0.85em;
+    border: 1px solid #e0b48a;
+    background: #fbeadb;
+    color: var(--terracotta-fonce);
+    padding: 0.3em 0.8em;
+    margin: 0.4em 0;
+}
+
+/* Sélecteur de portions. */
+.portions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    font-size: 0.9em;
+    margin: 0.2em 0 0.4em;
+    color: var(--encre-douce);
+}
+
+.portions button {
+    font: inherit;
+    width: 1.9em;
+    height: 1.9em;
+    border-radius: 50%;
+    border: 1px solid var(--terracotta);
+    background: var(--fiche);
+    color: var(--terracotta-fonce);
+    cursor: pointer;
+    line-height: 1;
+}
+
+.portions button:hover {
+    background: var(--terracotta);
+    color: #fff;
+}
+
+.portions .valeur {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 600;
+    color: var(--encre);
+    min-width: 1.5em;
+    text-align: center;
+}
+
+.qte.modifiee {
+    background: #f6dfc6;
+    border-radius: 3px;
+    padding: 0 0.15em;
+}
+
+/* Vidéo. */
+.content .video {
+    margin: 1em 0 1.5em;
+    border: 1px solid var(--filet);
+    background: #000;
+}
+
+.content .video iframe {
+    display: block;
+}
+
+/* Ingrédients à cocher. */
+ul.ingredients {
+    list-style: none;
+    padding-left: 0;
+    margin: 0.4em 0 1em;
+}
+
+ul.ingredients li {
+    position: relative;
+    padding: 0.35em 0.2em 0.35em 2em;
+    border-bottom: 1px dotted var(--filet);
+    cursor: pointer;
+    user-select: none;
+}
+
+ul.ingredients li::before {
+    content: "";
+    position: absolute;
+    left: 0.15em;
+    top: 0.62em;
+    width: 0.95em;
+    height: 0.95em;
+    border: 1.5px solid var(--encre-douce);
+    border-radius: 2px;
+    background: var(--fiche);
+}
+
+ul.ingredients li.coche {
+    color: var(--encre-douce);
+    text-decoration: line-through;
+    text-decoration-color: var(--terracotta);
+}
+
+ul.ingredients li.coche::before {
+    content: "✓";
+    color: var(--terracotta);
+    font-weight: 600;
+    line-height: 0.9;
+    text-align: center;
+    font-size: 1em;
+}
+
+main.recette p.groupe {
+    font-family: "Playfair Display", Georgia, serif;
+    font-style: italic;
+    color: var(--olive);
+    margin: 1.1em 0 0.1em;
+}
+
+main.recette p.groupe strong {
+    font-weight: 600;
+}
+
+.decocher {
+    font: inherit;
+    font-size: 0.8em;
+    background: none;
+    border: none;
+    color: var(--encre-douce);
+    text-decoration: underline dotted;
+    cursor: pointer;
+    padding: 0;
+}
+
+/* Étapes numérotées. */
+.etape-bloc {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.2em 1em;
+    align-items: start;
+    margin: 0.9em 0;
+}
+
+.content .etape {
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.etape .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2em;
+    height: 2em;
+    padding: 0 0.45em;
+    border: 2px solid var(--terracotta);
+    border-radius: 999px;
+    color: var(--terracotta);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 0.85em;
+    font-weight: 800;
+    font-style: normal;
+    box-sizing: border-box;
+    background: var(--fiche);
+}
+
+.etape-texte > :first-child {
+    margin-top: 0.15em;
+}
+
+.etape-texte > :last-child {
+    margin-bottom: 0;
+}
+
+.etape-texte .sous-titre {
+    font-style: italic;
+    color: var(--encre-douce);
+    margin-bottom: 0.2em;
+}
+
+/* Pages d'accueil et de catégorie. */
+main:not(.recette) > p:first-of-type {
+    text-align: center;
+    font-style: italic;
+}
+
+/* ---------- Impression : une fiche par recette ---------- */
+@media print {
+    html, body { background: #fff; }
+    main.recette {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+    }
+    main.recette p.photo img {
+        transform: none;
+        box-shadow: none;
+        max-height: 220px;
+    }
+    .portions button, .decocher { display: none; }
+    .content .video { display: none; }
+    ul.ingredients li::before { border-color: #999; }
+    .etape-bloc { break-inside: avoid; }
+    .content h2 { break-after: avoid; }
+}

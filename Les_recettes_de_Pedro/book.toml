@@ -5,4 +5,8 @@ src = "src"
 title = "Les recettes de Pedro"
 
 [output.html]
+default-theme = "light"
+preferred-dark-theme = "light"
+additional-css = ["assets/retro.css"]
+additional-js = ["assets/recette.js"]
 git-repository-url = "https://github.com/yopF/Les_recettes_de_Pedro"
