@@ -6,6 +6,7 @@
   - [Broa](sale/broa.md)
   - [Pain à Jéremy](sale/pain_jeremy.md)
 - [Recettes sucrées](sucre/README.md)
+  - [- YouTube](sucre/youtube.md)
   - [Cannelés](sucre/canneles.md)
   - [Financier](sucre/financier.md)
   - [Flan](sucre/flan.md)
